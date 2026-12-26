@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { AppStoreProvider } from "@/state/app-store";
+import { AuthProvider } from "@/state/auth";
 
 function NotFoundComponent() {
   return (
@@ -85,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "GLOBAL CLIENTS — Encuentra clientes en cualquier lugar del mundo" },
-      { name: "description", content: "Plataforma para encontrar posibles clientes por profesión y ciudad en todo el mundo, con un globo terráqueo 3D interactivo." },
+      { name: "description", content: "Plataforma para encontrar empresas reales por profesión y ciudad en todo el mundo, con un globo terráqueo 3D interactivo." },
       { name: "author", content: "GLOBAL CLIENTS" },
       { property: "og:title", content: "GLOBAL CLIENTS" },
       { property: "og:description", content: "Encuentra posibles clientes por profesión y ciudad en todo el mundo." },
@@ -132,12 +133,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppStoreProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-        <Toaster position="bottom-center" />
-      </AppStoreProvider>
+      <AuthProvider>
+        <AppStoreProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <Toaster position="bottom-center" />
+        </AppStoreProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

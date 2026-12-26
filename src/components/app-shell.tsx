@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Globe2, Menu, Settings, Sparkles, Users } from "lucide-react";
+import { Compass, Globe2, LogOut, Menu, Settings, Sparkles, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAppStore } from "@/state/app-store";
+import { useAuth } from "@/state/auth";
 
 const NAV = [
   { to: "/", label: "Explorador", icon: Compass },
@@ -15,9 +17,9 @@ const NAV = [
 ] as const;
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
-  const { prospects, sites } = useAppStore();
+  const { search, sites } = useAppStore();
   const counts: Partial<Record<(typeof NAV)[number]["to"], number>> = {
-    "/prospectos": prospects.length,
+    "/prospectos": search.businesses.length,
     "/mis-sitios": sites.length,
   };
 
@@ -44,15 +46,48 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function DemoModeCard() {
+function AccountCard({ onNavigate }: { onNavigate?: () => void }) {
+  const { sourceConnected } = useAppStore();
+  const { ready, user, signOut } = useAuth();
+
   return (
-    <div className="rounded-2xl border border-border bg-accent/60 p-4">
-      <p className="text-[11px] font-bold tracking-[0.14em] text-accent-foreground uppercase">
-        Modo demostración
-      </p>
-      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-        Las empresas que ves son de ejemplo. Aún no hay fuentes reales conectadas.
-      </p>
+    <div className="flex flex-col gap-3">
+      <div className="rounded-2xl border border-border bg-accent/60 p-4">
+        <p className="text-[11px] font-bold tracking-[0.14em] text-accent-foreground uppercase">
+          Fuente de datos
+        </p>
+        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          {sourceConnected === null
+            ? "Comprobando…"
+            : sourceConnected
+              ? "Google Maps conectado. Los resultados son empresas reales."
+              : "Sin conectar. No se pueden buscar empresas."}
+        </p>
+      </div>
+      {!ready ? null : user ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-1">
+          <p className="truncate text-xs text-muted-foreground" title={user.email ?? undefined}>
+            {user.email ?? "Sesión iniciada"}
+          </p>
+          <button
+            type="button"
+            aria-label="Cerrar sesión"
+            onClick={() => {
+              onNavigate?.();
+              void signOut();
+            }}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground hover:border-primary/50 hover:text-primary"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <Button asChild className="w-full">
+          <Link to="/auth" {...(onNavigate ? { onClick: onNavigate } : {})}>
+            Iniciar sesión
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }
@@ -68,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <NavLinks />
         <div className="mt-auto">
-          <DemoModeCard />
+          <AccountCard />
         </div>
       </aside>
 
@@ -92,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
             <NavLinks onNavigate={() => setMenuOpen(false)} />
             <div className="mt-auto">
-              <DemoModeCard />
+              <AccountCard onNavigate={() => setMenuOpen(false)} />
             </div>
           </SheetContent>
         </Sheet>

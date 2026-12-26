@@ -33,4 +33,7 @@ use the editor.
 
 - The Explorador globe is built on three.js (React Three Fiber) with the `3d-game` skill. Before any change to the globe, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
 - The three.js scene is loaded with `React.lazy` behind `<ClientOnly>` (`src/components/globe/`). Why: the app server-renders and WebGL only exists in the browser.
-- Shared client state (search, prospects, favorites, sites, settings) lives in `src/state/app-store.tsx`; demo data generators live in `src/data/`. Why: one place to swap for real data sources later.
+- Shared client state (search, results, favorites, site drafts) lives in `src/state/app-store.tsx`, the session in `src/state/auth.tsx`. Why: one place for every screen to read the same state.
+- Business data comes only from a real source through server functions in `src/lib/businesses.functions.ts` (provider code in `src/lib/*.server.ts`, shared type and mapping in `src/data/business.ts`); never generate or seed sample businesses, and never fill a field the source did not return. Why: the product must not present invented companies or contacts as real.
+- Every server function that calls a paid data source requires a signed-in user (`requireSupabaseAuth`). Why: an open endpoint would let anyone spend the source quota.
+- Only the source's business identifier is stored for favorites; name, address, website and phone are re-fetched, and search results are kept in memory only. Why: the source's terms restrict storing its content, while identifiers may be kept.

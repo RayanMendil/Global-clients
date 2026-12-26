@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Globe2, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { DemoNotice, DemoTag } from "@/components/demo-badge";
+import { Notice } from "@/components/notices";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useAppStore, type Site } from "@/state/app-store";
@@ -41,7 +41,7 @@ function SitePreview({ site }: { site: Site }) {
       </div>
       <div className="bg-gradient-primary px-4 py-6 text-primary-foreground">
         <p className="text-[10px] font-semibold tracking-widest uppercase opacity-80">
-          {site.profession}
+          {site.category ?? "Empresa"}
         </p>
         <p className="font-display mt-1 line-clamp-2 text-sm leading-snug font-bold">
           {site.businessName}
@@ -77,10 +77,10 @@ function MisSitios() {
         }
       />
 
-      <DemoNotice>
-        Los sitios son borradores de ejemplo: la creación y publicación real de sitios aún no está
-        disponible.
-      </DemoNotice>
+      <Notice title="Función en preparación">
+        Por ahora un borrador es solo una maqueta con el nombre de la empresa: todavía no se crea ni
+        se publica ningún sitio web real, y los borradores se pierden al cerrar la página.
+      </Notice>
 
       {sites.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -92,16 +92,13 @@ function MisSitios() {
               <SitePreview site={site} />
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate text-sm font-bold text-foreground">
-                      {site.businessName}
-                    </h2>
-                    <DemoTag />
-                  </div>
-                  <p className="mt-1 truncate text-xs text-muted-foreground">{site.place}</p>
+                  <h2 className="truncate text-sm font-bold text-foreground">{site.businessName}</h2>
+                  {site.address ? (
+                    <p className="mt-1 truncate text-xs text-muted-foreground">{site.address}</p>
+                  ) : null}
                   <p className="mt-2 text-xs text-muted-foreground">
                     <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-foreground">
-                      {site.status}
+                      Borrador
                     </span>{" "}
                     · {site.createdLabel}
                   </p>

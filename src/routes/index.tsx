@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Briefcase, Loader2, Minus, Plus, RotateCcw, Search } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { DemoNotice, DemoTag } from "@/components/demo-badge";
+import { FavoriteButton, SourceLine } from "@/components/business-card";
 import { Globe, type GlobeApi } from "@/components/globe/globe";
 import { PlaceCombobox } from "@/components/place-combobox";
-import { FavoriteButton, WebStatusBadge } from "@/components/prospect-card";
+import { Notice, SignInNotice, SourceNotConnectedNotice } from "@/components/notices";
 import { Button } from "@/components/ui/button";
 import { PROFESSION_SUGGESTIONS } from "@/data/professions";
 import { useAppStore, type SearchPlace } from "@/state/app-store";
+import { useAuth } from "@/state/auth";
 
 // La portada no declara og:image para que el alojamiento use la vista previa del proyecto.
 export const Route = createFileRoute("/")({
@@ -19,12 +20,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Gira el globo terráqueo, escribe una profesión y una ciudad, y encuentra posibles clientes en cualquier lugar del mundo.",
+          "Gira el globo terráqueo, escribe una profesión y una ciudad, y encuentra empresas reales en cualquier lugar del mundo.",
       },
       { property: "og:title", content: "Explorador — GLOBAL CLIENTS" },
       {
         property: "og:description",
-        content: "Busca posibles clientes por profesión y ciudad sobre un globo terráqueo 3D.",
+        content: "Busca empresas reales por profesión y ciudad sobre un globo terráqueo 3D.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,22 +34,14 @@ export const Route = createFileRoute("/")({
   component: Explorador,
 });
 
-const SEARCH_DELAY_MS = 900;
-
 function Explorador() {
   const store = useAppStore();
-  const [professionInput, setProfessionInput] = useState(store.profession);
-  const [placeInput, setPlaceInput] = useState<SearchPlace | null>(store.searchPlace);
-  const [searching, setSearching] = useState(false);
+  const { search, sourceConnected } = store;
+  const { ready, user } = useAuth();
+  const [professionInput, setProfessionInput] = useState(search.profession);
+  const [placeInput, setPlaceInput] = useState<SearchPlace | null>(search.place);
   const globeApi = useRef<GlobeApi | null>(null);
-  const timer = useRef<number | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    },
-    [],
-  );
+  const searching = search.status === "loading";
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -61,18 +54,19 @@ function Explorador() {
       toast.error("Elige una ciudad o un país");
       return;
     }
-    setSearching(true);
-    timer.current = window.setTimeout(() => {
-      store.runSearch(profession, placeInput);
-      setSearching(false);
-      toast.success("Búsqueda de demostración lista", {
-        description: `${profession} en ${placeInput.label}`,
-      });
-    }, SEARCH_DELAY_MS);
+    if (sourceConnected === false) {
+      toast.error("No hay ninguna fuente de datos conectada");
+      return;
+    }
+    if (!user) {
+      toast.error("Inicia sesión para buscar empresas");
+      return;
+    }
+    void store.runSearch(profession, placeInput);
   };
 
-  const focusPlace = (placeInput ?? store.searchPlace)?.place ?? null;
-  const top = store.prospects.slice(0, 6);
+  const focusPlace = (placeInput ?? search.place)?.place ?? null;
+  const top = search.businesses.slice(0, 8);
 
   return (
     <div className="relative flex flex-col gap-5 p-4 sm:p-6 lg:h-dvh lg:gap-0 lg:overflow-hidden lg:p-0">
@@ -91,7 +85,6 @@ function Explorador() {
             <h2 className="text-lg font-bold text-foreground sm:text-xl">
               Encuentra clientes en <span className="text-primary">cualquier lugar del mundo</span>
             </h2>
-            <DemoTag />
           </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
@@ -165,47 +158,76 @@ function Explorador() {
       {/* Resultados */}
       <section
         aria-label="Resultados de la búsqueda"
+        aria-live="polite"
         className="z-10 flex flex-col rounded-3xl border border-border bg-card/95 shadow-panel backdrop-blur-md lg:absolute lg:top-52 lg:right-6 lg:bottom-6 lg:w-[22.5rem]"
       >
         <div className="border-b border-border p-4">
           <p className="text-[11px] font-bold tracking-[0.16em] text-primary uppercase">Prospectos</p>
           <h2 className="mt-1 truncate text-base font-bold text-foreground">
-            {store.prospects.length} · {store.profession}
-            {store.searchPlace ? ` en ${store.searchPlace.label}` : ""}
+            {search.status === "ok"
+              ? `${search.businesses.length} · ${search.profession} en ${search.place?.label ?? ""}`
+              : searching
+                ? "Buscando empresas…"
+                : "Empresas reales"}
           </h2>
         </div>
 
-        <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-          {top.map((prospect) => (
-            <li
-              key={prospect.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-foreground">{prospect.name}</p>
-                  <DemoTag />
+        {search.status === "ok" && top.length > 0 ? (
+          <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+            {top.map((business) => (
+              <li
+                key={business.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">{business.name}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {business.address ?? "Dirección no disponible en la fuente"}
+                  </p>
+                  <SourceLine business={business} className="mt-1" />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <WebStatusBadge prospect={prospect} />
-                  <span className="text-[11px] font-semibold text-primary">
-                    Oportunidad {prospect.score}
-                  </span>
-                </div>
-              </div>
-              <FavoriteButton prospect={prospect} />
-            </li>
-          ))}
-        </ul>
+                <FavoriteButton business={business} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 p-4">
+            {sourceConnected === false || search.status === "not_connected" ? (
+              <SourceNotConnectedNotice />
+            ) : searching ? (
+              <p className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Consultando Google
+                Maps…
+              </p>
+            ) : search.status === "error" ? (
+              <Notice title="No se ha podido completar la búsqueda">{search.message}</Notice>
+            ) : search.status === "ok" ? (
+              <Notice title="Sin resultados">
+                La fuente no ha devuelto ninguna empresa para esta búsqueda. Prueba con otra
+                profesión o con un lugar más amplio.
+              </Notice>
+            ) : ready && !user ? (
+              <SignInNotice>
+                Para buscar empresas reales y guardar tus favoritas necesitas una cuenta.
+              </SignInNotice>
+            ) : (
+              <Notice title="Haz tu primera búsqueda">
+                Escribe una profesión, elige una ciudad o un país y pulsa «Encontrar mis clientes».
+                Solo se muestran empresas reales, con su fuente.
+              </Notice>
+            )}
+          </div>
+        )}
 
-        <div className="space-y-3 border-t border-border p-4">
-          <DemoNotice />
-          <Button asChild className="w-full">
-            <Link to="/prospectos">
-              Ver todos los prospectos <ArrowRight />
-            </Link>
-          </Button>
-        </div>
+        {search.status === "ok" && top.length > 0 ? (
+          <div className="border-t border-border p-4">
+            <Button asChild className="w-full">
+              <Link to="/prospectos">
+                Ver todos los prospectos <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        ) : null}
       </section>
     </div>
   );

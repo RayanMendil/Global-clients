@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConfiguracionRouteImport } from './routes/configuracion'
 import { Route as InteligenciaRouteImport } from './routes/inteligencia'
 import { Route as MisSitiosRouteImport } from './routes/mis-sitios'
@@ -18,6 +19,11 @@ import { Route as ProspectosRouteImport } from './routes/prospectos'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfiguracionRoute = ConfiguracionRouteImport.update({
@@ -43,6 +49,7 @@ const ProspectosRoute = ProspectosRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/configuracion': typeof ConfiguracionRoute
   '/inteligencia': typeof InteligenciaRoute
   '/mis-sitios': typeof MisSitiosRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/configuracion': typeof ConfiguracionRoute
   '/inteligencia': typeof InteligenciaRoute
   '/mis-sitios': typeof MisSitiosRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/configuracion': typeof ConfiguracionRoute
   '/inteligencia': typeof InteligenciaRoute
   '/mis-sitios': typeof MisSitiosRoute
@@ -66,12 +75,24 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/configuracion' | '/inteligencia' | '/mis-sitios' | '/prospectos'
+    | '/'
+    | '/auth'
+    | '/configuracion'
+    | '/inteligencia'
+    | '/mis-sitios'
+    | '/prospectos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/configuracion' | '/inteligencia' | '/mis-sitios' | '/prospectos'
+  to:
+    | '/'
+    | '/auth'
+    | '/configuracion'
+    | '/inteligencia'
+    | '/mis-sitios'
+    | '/prospectos'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/configuracion'
     | '/inteligencia'
     | '/mis-sitios'
@@ -80,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   ConfiguracionRoute: typeof ConfiguracionRoute
   InteligenciaRoute: typeof InteligenciaRoute
   MisSitiosRoute: typeof MisSitiosRoute
@@ -93,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuracion': {
@@ -128,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   ConfiguracionRoute: ConfiguracionRoute,
   InteligenciaRoute: InteligenciaRoute,
   MisSitiosRoute: MisSitiosRoute,
