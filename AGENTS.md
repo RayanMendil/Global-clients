@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The Explorador globe is built on three.js (React Three Fiber) with the `3d-game` skill. Before any change to the globe, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
+- The three.js scene is loaded with `React.lazy` behind `<ClientOnly>` (`src/components/globe/`). Why: the app server-renders and WebGL only exists in the browser.
+- Shared client state (search, prospects, favorites, sites, settings) lives in `src/state/app-store.tsx`; demo data generators live in `src/data/`. Why: one place to swap for real data sources later.

@@ -10,33 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConfiguracionRouteImport } from './routes/configuracion'
+import { Route as InteligenciaRouteImport } from './routes/inteligencia'
+import { Route as MisSitiosRouteImport } from './routes/mis-sitios'
+import { Route as ProspectosRouteImport } from './routes/prospectos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfiguracionRoute = ConfiguracionRouteImport.update({
+  id: '/configuracion',
+  path: '/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InteligenciaRoute = InteligenciaRouteImport.update({
+  id: '/inteligencia',
+  path: '/inteligencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisSitiosRoute = MisSitiosRouteImport.update({
+  id: '/mis-sitios',
+  path: '/mis-sitios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProspectosRoute = ProspectosRouteImport.update({
+  id: '/prospectos',
+  path: '/prospectos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/inteligencia': typeof InteligenciaRoute
+  '/mis-sitios': typeof MisSitiosRoute
+  '/prospectos': typeof ProspectosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/inteligencia': typeof InteligenciaRoute
+  '/mis-sitios': typeof MisSitiosRoute
+  '/prospectos': typeof ProspectosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/configuracion': typeof ConfiguracionRoute
+  '/inteligencia': typeof InteligenciaRoute
+  '/mis-sitios': typeof MisSitiosRoute
+  '/prospectos': typeof ProspectosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/configuracion' | '/inteligencia' | '/mis-sitios' | '/prospectos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/configuracion' | '/inteligencia' | '/mis-sitios' | '/prospectos'
+  id:
+    | '__root__'
+    | '/'
+    | '/configuracion'
+    | '/inteligencia'
+    | '/mis-sitios'
+    | '/prospectos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConfiguracionRoute: typeof ConfiguracionRoute
+  InteligenciaRoute: typeof InteligenciaRoute
+  MisSitiosRoute: typeof MisSitiosRoute
+  ProspectosRoute: typeof ProspectosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +95,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/configuracion': {
+      id: '/configuracion'
+      path: '/configuracion'
+      fullPath: '/configuracion'
+      preLoaderRoute: typeof ConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inteligencia': {
+      id: '/inteligencia'
+      path: '/inteligencia'
+      fullPath: '/inteligencia'
+      preLoaderRoute: typeof InteligenciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mis-sitios': {
+      id: '/mis-sitios'
+      path: '/mis-sitios'
+      fullPath: '/mis-sitios'
+      preLoaderRoute: typeof MisSitiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prospectos': {
+      id: '/prospectos'
+      path: '/prospectos'
+      fullPath: '/prospectos'
+      preLoaderRoute: typeof ProspectosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConfiguracionRoute: ConfiguracionRoute,
+  InteligenciaRoute: InteligenciaRoute,
+  MisSitiosRoute: MisSitiosRoute,
+  ProspectosRoute: ProspectosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
