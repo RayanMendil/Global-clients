@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, Globe2, Heart, MapPin, Phone, Sparkles } from "lucide-react";
+import { ExternalLink, Globe2, Heart, MapPin, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { Business } from "@/data/business";
+import { telUrl, whatsappUrl } from "@/data/contact";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/state/app-store";
 
@@ -74,6 +75,8 @@ function hostname(url: string): string {
 
 export function BusinessCard({ business }: { business: Business }) {
   const { createSite } = useAppStore();
+  const call = business.phone ? telUrl(business.phone) : null;
+  const whatsapp = business.phone ? whatsappUrl(business.phone, "") : null;
   const closed =
     business.status === "cerrada-permanentemente"
       ? "Cerrada permanentemente"
@@ -150,7 +153,31 @@ export function BusinessCard({ business }: { business: Business }) {
 
       <SourceLine business={business} className="mt-4 border-t border-border pt-3" />
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      {call || whatsapp ? (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {call ? (
+            <Button asChild variant="outline" size="sm">
+              <a href={call} aria-label={`Llamar a ${business.name}`}>
+                <Phone /> Llamar
+              </a>
+            </Button>
+          ) : null}
+          {whatsapp ? (
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Escribir por WhatsApp a ${business.name}`}
+              >
+                <MessageCircle /> WhatsApp
+              </a>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="mt-2 grid grid-cols-2 gap-2">
         <Button
           variant="outline"
           size="sm"
@@ -165,7 +192,7 @@ export function BusinessCard({ business }: { business: Business }) {
         </Button>
         <Button asChild size="sm">
           <Link to="/inteligencia" search={{ empresa: business.id }}>
-            <Sparkles /> Preparar mensaje
+            <Sparkles /> Mensaje con IA
           </Link>
         </Button>
       </div>

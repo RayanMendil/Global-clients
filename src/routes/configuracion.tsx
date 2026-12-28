@@ -54,10 +54,10 @@ function Configuracion() {
     },
     {
       name: "Inteligencia artificial",
-      detail: "Análisis y mensajes generados",
+      detail: "Mensajes y propuestas escritos con IA",
       icon: Sparkles,
-      on: false,
-      label: "Sin conectar",
+      on: true,
+      label: "Conectada",
     },
     {
       name: "Creación de sitios web",
